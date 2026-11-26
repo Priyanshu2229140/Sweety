@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Dashboard from "./components/Dashboard";
 import API_BASE_URL from "./lib/api";
 
@@ -13,6 +13,14 @@ function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(
     Boolean(localStorage.getItem("sweety_token")),
   );
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    return localStorage.getItem("sweety_theme") === "dark" ? "dark" : "light";
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    localStorage.setItem("sweety_theme", theme);
+  }, [theme]);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -50,6 +58,8 @@ function App() {
   if (isAuthenticated) {
     return (
       <Dashboard
+        theme={theme}
+        setTheme={setTheme}
         onLogout={() => {
           localStorage.removeItem("sweety_token");
           setIsAuthenticated(false);

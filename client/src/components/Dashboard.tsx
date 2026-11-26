@@ -15,7 +15,13 @@ type Reading = {
   slot: string;
   value: number;
 };
-function Dashboard({ onLogout }: { onLogout: () => void }) {
+type DashboardProps = {
+  onLogout: () => void;
+  theme: "light" | "dark";
+  setTheme: (theme: "light" | "dark") => void;
+};
+
+function Dashboard({ onLogout, theme, setTheme }: DashboardProps) {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [readings, setReadings] = useState<Reading[]>([]);
@@ -250,7 +256,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F1E8] text-[#292824] md:flex">
+    <div className="sweety-background min-h-screen bg-[var(--background)] text-[var(--foreground)] md:flex">
       <DashboardNavigation activePage={activePage} onNavigate={setActivePage} />
 
       {/* Main content */}
@@ -262,7 +268,12 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <DoctorPage />
         ) : (
           <>
-            <DashboardHeader userName={userName} onLogout={onLogout} />
+            <DashboardHeader
+              userName={userName}
+              onLogout={onLogout}
+              theme={theme}
+              setTheme={setTheme}
+            />
 
             {showAddForm && (
               <AddReadingForm

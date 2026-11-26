@@ -1,21 +1,195 @@
 @import "tailwindcss";
 
+/* ========================================
+   SWEETY 2.0 — DESIGN TOKENS
+======================================== */
+
 :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  color: #1e293b;
-  background: #f8fafc;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  color-scheme: light;
+
+  --background: #f4f1e8;
+  --surface: #fbf9f4;
+  --surface-secondary: #eae5db;
+  --foreground: #292824;
+  --muted: #777064;
+  --border: rgba(41, 40, 36, 0.1);
+
+  --primary: #c65d35;
+  --primary-hover: #a94b29;
+  --primary-soft: #f0d9c9;
+
+  --charcoal: #292824;
+  --charcoal-soft: #3b3933;
+
+  --glass-bg: rgba(255, 255, 255, 0.48);
+  --glass-border: rgba(255, 255, 255, 0.72);
+  --glass-shadow: 0 8px 32px rgba(65, 48, 32, 0.07);
+
+  --radius-card: 24px;
+  --radius-tile: 18px;
 }
+
+/* ========================================
+   DARK THEME TOKENS
+======================================== */
+
+.dark {
+  color-scheme: dark;
+
+  --background: #1f1e1b;
+  --surface: #292824;
+  --surface-secondary: #35332e;
+  --foreground: #f4f1e8;
+  --muted: #b6aea0;
+  --border: rgba(244, 241, 232, 0.12);
+
+  --primary: #e1845b;
+  --primary-hover: #f09a72;
+  --primary-soft: #513629;
+
+  --charcoal: #171613;
+  --charcoal-soft: #292824;
+
+  --glass-bg: rgba(55, 51, 45, 0.58);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+/* ========================================
+   GLOBAL RESET
+======================================== */
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  transition:
+    background-color 250ms ease,
+    color 250ms ease;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* ========================================
+   LIQUID GLASS SURFACES
+======================================== */
+
+.glass-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.glass-tile {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-tile);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* ========================================
+   BACKGROUND DECORATIONS
+======================================== */
+
+.sweety-background {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.sweety-background::before,
+.sweety-background::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+}
+
+.sweety-background::before {
+  width: 280px;
+  height: 280px;
+  top: -100px;
+  right: -60px;
+  background: rgba(198, 93, 53, 0.13);
+}
+
+.sweety-background::after {
+  width: 240px;
+  height: 240px;
+  bottom: -100px;
+  left: -70px;
+  background: rgba(228, 177, 140, 0.18);
+}
+
+/* ========================================
+   INTERACTIONS
+======================================== */
+
+.glass-hover {
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    border-color 200ms ease;
+}
+
+.glass-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 36px rgba(65, 48, 32, 0.12);
+}
+
+::selection {
+  background: var(--primary-soft);
+  color: var(--foreground);
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
