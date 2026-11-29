@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import API_BASE_URL from "../lib/api";
+
 import DashboardHeader from "./Dashboard/DashboardHeader";
 import SummaryCards from "./Dashboard/SummaryCards";
 import RecentReadings from "./Dashboard/RecentReadings";
@@ -7,14 +8,18 @@ import AddReadingForm from "./Dashboard/AddReadingForm";
 import EditReadingForm from "./Dashboard/EditReadingForm";
 import QuickAction from "./Dashboard/QuickAction";
 import DashboardNavigation from "./Dashboard/DashboardNavigation";
+
 import ReportsPage from "../pages/ReportsPage";
+import ReadingsPage from "../pages/ReadingsPage";
 import DoctorPage from "./Doctor/DoctorPage";
+
 type Reading = {
   id: number;
   date: string;
   slot: string;
   value: number;
 };
+
 type DashboardProps = {
   onLogout: () => void;
   theme: "light" | "dark";
@@ -28,9 +33,15 @@ function Dashboard({ onLogout, theme, setTheme }: DashboardProps) {
   const [editingReading, setEditingReading] = useState<Reading | null>(null);
   const [editError, setEditError] = useState("");
   const [updating, setUpdating] = useState(false);
+
   const [activePage, setActivePage] = useState<
     "overview" | "readings" | "reports" | "doctor"
   >("overview");
+
+  const [userName, setUserName] = useState("Loading...");
+  const [showAddForm, setShowAddForm] = useState(false);
+
+  // Fetch readings
   useEffect(() => {
     const fetchReadings = async () => {
       try {
@@ -56,27 +67,8 @@ function Dashboard({ onLogout, theme, setTheme }: DashboardProps) {
 
     fetchReadings();
   }, []);
-  const today = new Date().toLocaleDateString("en-CA");
 
-  const todayReadings = readings.filter(
-    (reading) => new Date(reading.date).toLocaleDateString("en-CA") === today,
-  );
-
-  const average =
-    todayReadings.length > 0
-      ? (
-          todayReadings.reduce((sum, reading) => sum + reading.value, 0) /
-          todayReadings.length
-        ).toFixed(1)
-      : "—";
-
-  const lowest =
-    todayReadings.length > 0
-      ? Math.min(...todayReadings.map((reading) => reading.value))
-      : "—";
-
-  const readingCount = todayReadings.length;
-  const [userName, setUserName] = useState("Loading...");
+  // Fetch user profile
   useEffect(() => {
     const fetchProfile = async () => {
       try {
@@ -103,8 +95,30 @@ function Dashboard({ onLogout, theme, setTheme }: DashboardProps) {
 
     fetchProfile();
   }, []);
-  const [showAddForm, setShowAddForm] = useState(false);
 
+  // Today's reading calculations
+  const today = new Date().toLocaleDateString("en-CA");
+
+  const todayReadings = readings.filter(
+    (reading) => new Date(reading.date).toLocaleDateString("en-CA") === today,
+  );
+
+  const average =
+    todayReadings.length > 0
+      ? (
+          todayReadings.reduce((sum, reading) => sum + reading.value, 0) /
+          todayReadings.length
+        ).toFixed(1)
+      : "—";
+
+  const lowest =
+    todayReadings.length > 0
+      ? Math.min(...todayReadings.map((reading) => reading.value))
+      : "—";
+
+  const readingCount = todayReadings.length;
+
+  // Add reading
   const handleAddReading = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSaving(true);
@@ -165,6 +179,7 @@ function Dashboard({ onLogout, theme, setTheme }: DashboardProps) {
     }
   };
 
+  // Delete reading
   const handleDeleteReading = async (id: number) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this reading?",
@@ -196,8 +211,10 @@ function Dashboard({ onLogout, theme, setTheme }: DashboardProps) {
     }
   };
 
+  // Update reading
   const handleUpdateReading = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
     if (!editingReading) return;
 
     setUpdating(true);
@@ -259,14 +276,36 @@ function Dashboard({ onLogout, theme, setTheme }: DashboardProps) {
     <div className="sweety-background min-h-screen bg-[var(--background)] text-[var(--foreground)] md:flex">
       <DashboardNavigation activePage={activePage} onNavigate={setActivePage} />
 
-      {/* Main content */}
+      <main className="min-w-0 flex-1 p-5 sm:p-8 lg:p-10">
+        {/* Shared Add Reading Form */}
+        {showAddForm && (
+          <AddReadingForm
+            onSubmit={handleAddReading}
+            onClose={() => {
+              setShowAddForm(false);
+              setFormError("");
+            }}
+            formError={formError}
+            saving={saving}
+          />
+        )}
 
-      <main className="flex-1 min-w-0 p-5 sm:p-8 lg:p-10">
-        {activePage === "reports" ? (
-          <ReportsPage />
-        ) : activePage === "doctor" ? (
-          <DoctorPage />
-        ) : (
+        {/* Shared Edit Reading Form */}
+        {editingReading && (
+          <EditReadingForm
+            reading={editingReading}
+            onSubmit={handleUpdateReading}
+            onCancel={() => {
+              setEditingReading(null);
+              setEditError("");
+            }}
+            editError={editError}
+            updating={updating}
+          />
+        )}
+
+        {/* Overview */}
+        {activePage === "overview" ? (
           <>
             <DashboardHeader
               userName={userName}
@@ -275,48 +314,48 @@ function Dashboard({ onLogout, theme, setTheme }: DashboardProps) {
               setTheme={setTheme}
             />
 
-            {showAddForm && (
-              <AddReadingForm
-                onSubmit={handleAddReading}
-                onClose={() => setShowAddForm(false)}
-                formError={formError}
-                saving={saving}
-              />
-            )}
-
-            {editingReading && (
-              <EditReadingForm
-                reading={editingReading}
-                onSubmit={handleUpdateReading}
-                onCancel={() => {
-                  setEditingReading(null);
-                  setEditError("");
-                }}
-                editError={editError}
-                updating={updating}
-              />
-            )}
-
             <SummaryCards
               average={average}
               lowest={lowest}
               readingCount={readingCount}
             />
 
-            <section className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <section className="grid grid-cols-1 gap-6 xl:grid-cols-3">
               <RecentReadings
                 readings={readings}
                 onEdit={setEditingReading}
                 onDelete={handleDeleteReading}
               />
 
-              <QuickAction onAddReading={() => setShowAddForm(true)} />
+              <QuickAction
+                onAddReading={() => {
+                  setFormError("");
+                  setShowAddForm(true);
+                }}
+              />
             </section>
 
             <footer className="mt-10 text-center text-xs text-[#77746D]">
               Sweety · Blood Glucose Tracker
             </footer>
           </>
+        ) : activePage === "readings" ? (
+          <ReadingsPage
+            readings={readings}
+            onAddReading={() => {
+              setFormError("");
+              setShowAddForm(true);
+            }}
+            onEdit={(reading) => {
+              setEditError("");
+              setEditingReading(reading);
+            }}
+            onDelete={handleDeleteReading}
+          />
+        ) : activePage === "reports" ? (
+          <ReportsPage />
+        ) : (
+          <DoctorPage />
         )}
       </main>
     </div>
